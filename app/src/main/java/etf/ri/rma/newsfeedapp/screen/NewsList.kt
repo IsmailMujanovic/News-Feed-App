@@ -29,7 +29,7 @@ fun NewsList(newsItems: List<NewsItem>,
     val categoryTags = mapOf(
         "Politika" to "filter_chip_pol",
         "Sport" to "filter_chip_spo",
-        "Nauka/tehnologija" to "filter_chip_sci",
+        "Nauka/Tehnologija" to "filter_chip_sci",
         "Magazin" to "filter_chip_none",
         "Sve" to "filter_chip_all"
     )
@@ -60,6 +60,7 @@ fun NewsList(newsItems: List<NewsItem>,
                 )
             }
         }
+        val filteredNews = newsItems.filter { it.category == currentFilter || currentFilter == "Sve" }
         LazyColumn(
             modifier = Modifier
                 .testTag("news_list")
@@ -67,14 +68,14 @@ fun NewsList(newsItems: List<NewsItem>,
                 .padding(8.dp),
             state = listState
         ) {
-            var hasNews = false
-            items(newsItems) { news ->
-                if (news.category == currentFilter || currentFilter == "Sve") {
-                    hasNews = true
-                    if (news.isFeatured) FeaturedNewsCard(news) else StandardNewsCard(news)
+            if (filteredNews.isEmpty()) {
+                item { MessageCard(currentFilter) }
+            } else {
+                items(filteredNews) { news ->
+                    if (news.isFeatured) FeaturedNewsCard(news)
+                    else StandardNewsCard(news)
                 }
             }
-            if (!hasNews) item { MessageCard(currentFilter) }
         }
         LaunchedEffect(currentFilter) {
             listState.scrollToItem(0)

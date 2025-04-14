@@ -7,13 +7,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import etf.ri.rma.newsfeedapp.data.NewsData.getAllNews
 import etf.ri.rma.newsfeedapp.screen.NewsFeedScreen
-import etf.ri.rma.newsfeedapp.screen.NewsList
 import etf.ri.rma.newsfeedapp.ui.theme.NewsFeedAppTheme
 
 class MainActivity : ComponentActivity() {
@@ -35,7 +32,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun Greeting(name: String, modifier: Modifier = Modifier) {
-    NewsFeedScreen(getAllNews())
+    NewsFeedScreen()
 }
 
 @Preview(showBackground = true)

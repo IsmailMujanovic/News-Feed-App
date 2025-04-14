@@ -57,8 +57,8 @@ object NewsData {
             ),
             NewsItem(
                 id = "politika_6",
-                title = "Stranke dogovorile koaliciju",
-                snippet = "Nakon dugih pregovora, stranke su postigle dogovor o formiranju vlade.",
+                title = "Stranke su se dogovorile oko bankovnih proračuna",
+                snippet = "Nakon dugih pregovora, stranke su postigle dogovor o tome ko će upravljati bankama.",
                 imageUrl = null,
                 category = "Politika",
                 isFeatured = true,

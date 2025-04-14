@@ -6,10 +6,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import etf.ri.rma.newsfeedapp.data.NewsData.getAllNews
 import etf.ri.rma.newsfeedapp.model.NewsItem
 
 @Composable
-fun NewsFeedScreen(newsItems: List<NewsItem>) {
+fun NewsFeedScreen() {
+    var newsItems: List<NewsItem> = getAllNews()
     var currentFilter by remember { mutableStateOf("Sve") }
     val listState = rememberLazyListState()
 
