@@ -45,7 +45,7 @@ fun StandardNewsCard(news: NewsItem) {
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.newsicon),
-                    contentDescription = "IMG",
+                    contentDescription = "image",
                     contentScale = ContentScale.Inside,
                     modifier = Modifier
                         .height(90.dp)
