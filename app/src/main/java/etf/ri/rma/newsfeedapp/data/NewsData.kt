@@ -13,7 +13,7 @@ object NewsData {
                 category = "Politika",
                 isFeatured = true,
                 source = "Politika Today",
-                publishedDate = "2025-04-12"
+                publishedDate = "2025-02-12"
             ),
             NewsItem(
                 id = "politika_2",
@@ -23,7 +23,7 @@ object NewsData {
                 category = "Politika",
                 isFeatured = false,
                 source = "Glas naroda",
-                publishedDate = "2025-04-11"
+                publishedDate = "2024-04-11"
             ),
             NewsItem(
                 id = "politika_3",
@@ -33,7 +33,7 @@ object NewsData {
                 category = "Politika",
                 isFeatured = true,
                 source = "Jutarnji list",
-                publishedDate = "2025-04-10"
+                publishedDate = "2024-01-10"
             ),
             NewsItem(
                 id = "politika_4",
@@ -73,7 +73,7 @@ object NewsData {
                 category = "Politika",
                 isFeatured = false,
                 source = "Ekonomski forum",
-                publishedDate = "2025-04-07"
+                publishedDate = "2024-04-07"
             ),
             NewsItem(
                 id = "politika_8",
@@ -103,7 +103,7 @@ object NewsData {
                 category = "Politika",
                 isFeatured = false,
                 source = "Izborna komisija",
-                publishedDate = "2025-04-04"
+                publishedDate = "2024-04-04"
             ),
             NewsItem(
                 id = "sport_1",
@@ -153,7 +153,7 @@ object NewsData {
                 category = "Sport",
                 isFeatured = false,
                 source = "Zimski sportovi",
-                publishedDate = "2025-04-08"
+                publishedDate = "2024-04-08"
             ),
             NewsItem(
                 id = "sport_6",
@@ -203,7 +203,7 @@ object NewsData {
                 category = "Sport",
                 isFeatured = false,
                 source = "Gradske vijesti",
-                publishedDate = "2025-04-03"
+                publishedDate = "2023-04-03"
             ),
             NewsItem(
                 id = "nauka_1",
@@ -213,7 +213,7 @@ object NewsData {
                 category = "Nauka/Tehnologija",
                 isFeatured = true,
                 source = "Znanstveni magazin",
-                publishedDate = "2025-04-12"
+                publishedDate = "2025-02-12"
             ),
             NewsItem(
                 id = "nauka_2",
@@ -223,7 +223,7 @@ object NewsData {
                 category = "Nauka/Tehnologija",
                 isFeatured = false,
                 source = "Medicinski časopis",
-                publishedDate = "2025-04-11"
+                publishedDate = "2025-01-11"
             ),
             NewsItem(
                 id = "nauka_3",
@@ -283,7 +283,7 @@ object NewsData {
                 category = "Nauka/Tehnologija",
                 isFeatured = false,
                 source = "Vijesti",
-                publishedDate = "2025-04-05"
+                publishedDate = "2024-03-05"
             ),
             NewsItem(
                 id = "nauka_9",

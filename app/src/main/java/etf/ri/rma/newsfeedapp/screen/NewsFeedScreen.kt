@@ -8,14 +8,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import etf.ri.rma.newsfeedapp.data.NewsData.getAllNews
 import etf.ri.rma.newsfeedapp.model.NewsItem
+import java.time.LocalDate
+import java.util.Date
 
 @Composable
 fun NewsFeedScreen() {
     var newsItems: List<NewsItem> = getAllNews()
     var currentFilter by remember { mutableStateOf("Sve") }
+    var currentDateFilter by remember { mutableStateOf("Nista") }
     val listState = rememberLazyListState()
 
-    NewsList(newsItems = newsItems, listState = listState, currentFilter = currentFilter, onCategoryChange = { newCategory ->
-        currentFilter = newCategory
-    })
+    NewsList(newsItems = newsItems,
+        listState = listState,
+        currentFilter = currentFilter,
+        currentDateFilter = currentDateFilter,
+        onCategoryChange = { newCategory -> currentFilter = newCategory },
+        onDateChange = { newDate -> currentDateFilter = newDate },
+    )
 }
