@@ -37,8 +37,8 @@ fun FeaturedNewsCard(news: NewsItem) {
         ) {
             Image(
                 painter = painterResource(id = R.drawable.breakingnews),
-                contentDescription = "image",
                 contentScale = ContentScale.Inside,
+                contentDescription = "image",
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(140.dp)
