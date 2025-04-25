@@ -13,7 +13,7 @@ object NewsData {
                 category = "Politika",
                 isFeatured = true,
                 source = "Politika Today",
-                publishedDate = "2025-02-12"
+                publishedDate = "12-02-2025"
             ),
             NewsItem(
                 id = "politika_2",
@@ -23,7 +23,7 @@ object NewsData {
                 category = "Politika",
                 isFeatured = false,
                 source = "Glas naroda",
-                publishedDate = "2024-04-11"
+                publishedDate = "11-04-2024"
             ),
             NewsItem(
                 id = "politika_3",
@@ -33,7 +33,7 @@ object NewsData {
                 category = "Politika",
                 isFeatured = true,
                 source = "Jutarnji list",
-                publishedDate = "2024-01-10"
+                publishedDate = "10-01-2024"
             ),
             NewsItem(
                 id = "politika_4",
@@ -43,7 +43,7 @@ object NewsData {
                 category = "Politika",
                 isFeatured = false,
                 source = "Dnevnik",
-                publishedDate = "2025-04-09"
+                publishedDate = "09-04-2025"
             ),
             NewsItem(
                 id = "politika_5",
@@ -53,7 +53,7 @@ object NewsData {
                 category = "Politika",
                 isFeatured = false,
                 source = "Preporod.info",
-                publishedDate = "2025-04-12"
+                publishedDate = "12-04-2025"
             ),
             NewsItem(
                 id = "politika_6",
@@ -63,7 +63,7 @@ object NewsData {
                 category = "Politika",
                 isFeatured = true,
                 source = "Dnevnik",
-                publishedDate = "2025-04-08"
+                publishedDate = "08-04-2025"
             ),
             NewsItem(
                 id = "politika_7",
@@ -73,7 +73,7 @@ object NewsData {
                 category = "Politika",
                 isFeatured = false,
                 source = "Ekonomski forum",
-                publishedDate = "2024-04-07"
+                publishedDate = "07-04-2024"
             ),
             NewsItem(
                 id = "politika_8",
@@ -83,7 +83,7 @@ object NewsData {
                 category = "Politika",
                 isFeatured = false,
                 source = "Diplomatski pregled",
-                publishedDate = "2025-04-06"
+                publishedDate = "06-04-2025"
             ),
             NewsItem(
                 id = "politika_9",
@@ -93,7 +93,7 @@ object NewsData {
                 category = "Politika",
                 isFeatured = false,
                 source = "Povijest i tradicija",
-                publishedDate = "2025-04-05"
+                publishedDate = "05-04-2025"
             ),
             NewsItem(
                 id = "politika_10",
@@ -103,7 +103,7 @@ object NewsData {
                 category = "Politika",
                 isFeatured = false,
                 source = "Izborna komisija",
-                publishedDate = "2024-04-04"
+                publishedDate = "04-04-2024"
             ),
             NewsItem(
                 id = "sport_1",
@@ -113,7 +113,7 @@ object NewsData {
                 category = "Sport",
                 isFeatured = true,
                 source = "Sportski dnevnik",
-                publishedDate = "2025-04-12"
+                publishedDate = "12-04-2025"
             ),
             NewsItem(
                 id = "sport_2",
@@ -123,7 +123,7 @@ object NewsData {
                 category = "Sport",
                 isFeatured = false,
                 source = "Košarkaški savez",
-                publishedDate = "2025-04-11"
+                publishedDate = "11-04-2025"
             ),
             NewsItem(
                 id = "sport_3",
@@ -133,7 +133,7 @@ object NewsData {
                 category = "Sport",
                 isFeatured = true,
                 source = "Atletski savez",
-                publishedDate = "2025-04-10"
+                publishedDate = "10-04-2025"
             ),
             NewsItem(
                 id = "sport_4",
@@ -143,7 +143,7 @@ object NewsData {
                 category = "Sport",
                 isFeatured = false,
                 source = "Rekordi sporta",
-                publishedDate = "2025-04-09"
+                publishedDate = "09-04-2025"
             ),
             NewsItem(
                 id = "sport_5",
@@ -153,7 +153,7 @@ object NewsData {
                 category = "Sport",
                 isFeatured = false,
                 source = "Zimski sportovi",
-                publishedDate = "2024-04-08"
+                publishedDate = "08-04-2024"
             ),
             NewsItem(
                 id = "sport_6",
@@ -163,7 +163,7 @@ object NewsData {
                 category = "Sport",
                 isFeatured = false,
                 source = "Rukometni savez",
-                publishedDate = "2025-04-07"
+                publishedDate = "07-04-2025"
             ),
             NewsItem(
                 id = "sport_7",
@@ -173,7 +173,7 @@ object NewsData {
                 category = "Sport",
                 isFeatured = true,
                 source = "Jedriličarski klub",
-                publishedDate = "2025-04-06"
+                publishedDate = "06-04-2025"
             ),
             NewsItem(
                 id = "sport_8",
@@ -183,7 +183,7 @@ object NewsData {
                 category = "Sport",
                 isFeatured = false,
                 source = "Odbojkaški savez",
-                publishedDate = "2025-04-05"
+                publishedDate = "05-04-2025"
             ),
             NewsItem(
                 id = "sport_9",
@@ -193,7 +193,7 @@ object NewsData {
                 category = "Sport",
                 isFeatured = false,
                 source = "Fudbalski savez",
-                publishedDate = "2025-04-04"
+                publishedDate = "04-04-2025"
             ),
             NewsItem(
                 id = "sport_10",
@@ -203,7 +203,7 @@ object NewsData {
                 category = "Sport",
                 isFeatured = false,
                 source = "Gradske vijesti",
-                publishedDate = "2023-04-03"
+                publishedDate = "03-04-2023"
             ),
             NewsItem(
                 id = "nauka_1",
@@ -213,7 +213,7 @@ object NewsData {
                 category = "Nauka/Tehnologija",
                 isFeatured = true,
                 source = "Znanstveni magazin",
-                publishedDate = "2025-02-12"
+                publishedDate = "12-02-2025"
             ),
             NewsItem(
                 id = "nauka_2",
@@ -223,87 +223,47 @@ object NewsData {
                 category = "Nauka/Tehnologija",
                 isFeatured = false,
                 source = "Medicinski časopis",
-                publishedDate = "2025-01-11"
+                publishedDate = "11-03-2024"
             ),
             NewsItem(
                 id = "nauka_3",
-                title = "Pametni telefoni u fokusu procvata umjetne inteligencije 2024.",
-                snippet = "Istraživanja pokazuju kako su pametni telefoni postali ključni za razvoj umjetne inteligencije.",
+                title = "Razvoj umjetničke inteligencije",
+                snippet = "Istraživači razvijaju nove modele za poboljšanje umjetničke inteligencije.",
                 imageUrl = null,
                 category = "Nauka/Tehnologija",
-                isFeatured = false,
-                source = "N1 Tehnologija",
-                publishedDate = "2025-04-10"
+                isFeatured = true,
+                source = "AI Today",
+                publishedDate = "10-04-2024"
             ),
             NewsItem(
                 id = "nauka_4",
-                title = "EU kažnjava Apple i Metu zbog kršenja digitalnih pravila tržišta",
-                snippet = "Europska unija izriče kazne tehnološkim gigantima zbog nepoštivanja tržišnih pravila.",
+                title = "Nova otkrića u genetici",
+                snippet = "Genetičari su napravili važan korak u razumijevanju ljudskog genoma.",
                 imageUrl = null,
                 category = "Nauka/Tehnologija",
-                isFeatured = true,
-                source = "N1 Info",
-                publishedDate = "2025-04-09"
+                isFeatured = false,
+                source = "Genetika",
+                publishedDate = "09-04-2025"
             ),
             NewsItem(
                 id = "nauka_5",
-                title = "Inovacije za održivi razvoj: Kako tehnologija može spasiti planetu",
-                snippet = "Stručnjaci raspravljaju o tome kako tehnološki napredak može doprinijeti održivom razvoju.",
+                title = "Razvoj kvantnih računala",
+                snippet = "Stručnjaci rade na razvoju kvantnih računala koja će promijeniti tehnologiju.",
                 imageUrl = null,
                 category = "Nauka/Tehnologija",
                 isFeatured = false,
-                source = "Al Jazeera Balkans",
-                publishedDate = "2025-04-08"
+                source = "Tehnološki magazin",
+                publishedDate = "08-04-2025"
             ),
             NewsItem(
                 id = "nauka_6",
-                title = "Kampanja za više djevojčica u ICT oblastima",
-                snippet = "Pokrenuta inicijativa za povećanje broja djevojčica i žena u ICT sektoru.",
-                imageUrl = null,
-                category = "Nauka/Tehnologija",
-                isFeatured = false,
-                source = "MINA",
-                publishedDate = "2025-04-07"
-            ),
-            NewsItem(
-                id = "nauka_7",
-                title = "Tehnologija pod velom tajne - da li nas nova nauka oslobađa?",
-                snippet = "Rasprava o utjecaju tajne tehnologije na društvo i znanost.",
-                imageUrl = null,
-                category = "Nauka/Tehnologija",
-                isFeatured = false,
-                source = "Vijesti",
-                publishedDate = "2025-04-06"
-            ),
-            NewsItem(
-                id = "nauka_8",
-                title = "E-sport može pomoći u podizanju zdravstvenog statusa",
-                snippet = "Istraživanja sugeriraju da e-sport može pozitivno utjecati na fizičko zdravlje.",
-                imageUrl = null,
-                category = "Nauka/Tehnologija",
-                isFeatured = false,
-                source = "Vijesti",
-                publishedDate = "2024-03-05"
-            ),
-            NewsItem(
-                id = "nauka_9",
-                title = "Za 'sirotinju' vrhunska vojna tehnologija ostaje tajna",
-                snippet = "Analiza o dostupnosti napredne vojne tehnologije i njenim implikacijama.",
+                title = "Novi materijali za superkondenzatore",
+                snippet = "Znanstvenici su otkrili nove materijale koji mogu poboljšati učinkovitost superkondenzatora.",
                 imageUrl = null,
                 category = "Nauka/Tehnologija",
                 isFeatured = true,
-                source = "Al Jazeera Balkans",
-                publishedDate = "2025-04-04"
-            ),
-            NewsItem(
-                id = "nauka_10",
-                title = "Magnetski Sjeverni pol pomjerio se za čak 150 km!",
-                snippet = "Naučnici bilježe neuobičajeno brzo pomicanje magnetskog sjevernog pola.",
-                imageUrl = null,
-                category = "Nauka/Tehnologija",
-                isFeatured = false,
-                source = "N1 Info",
-                publishedDate = "2025-04-03"
+                source = "Materijali i tehnologija",
+                publishedDate = "07-04-2025"
             )
         )
     }

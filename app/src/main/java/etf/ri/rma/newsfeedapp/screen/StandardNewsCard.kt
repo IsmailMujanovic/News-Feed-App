@@ -22,17 +22,21 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import etf.ri.rma.newsfeedapp.R
 import etf.ri.rma.newsfeedapp.model.NewsItem
 
 @Composable
-fun StandardNewsCard(news: NewsItem) {
+fun StandardNewsCard(news: NewsItem, navController: NavController) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(10.dp, 10.dp),
         elevation = CardDefaults.cardElevation(8.dp),
-        shape = RoundedCornerShape(25.dp)
+        shape = RoundedCornerShape(25.dp),
+        onClick = {
+            navController.navigate("details/${news.id}")
+        }
     ) {
         Row(
             verticalAlignment = Alignment.Top,

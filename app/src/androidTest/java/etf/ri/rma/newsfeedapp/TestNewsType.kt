@@ -1,5 +1,7 @@
 package etf.ri.rma.newsfeedapp
 
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -21,7 +23,7 @@ class TestNewsType {
     fun checkFeatured(){
         val featured = NewsData.getAllNews().find { it.isFeatured }
         if(featured!=null){
-            composeTestRule.setContent { FeaturedNewsCard(featured) }
+            composeTestRule.setContent { FeaturedNewsCard(featured, navController) }
             val image = composeTestRule.onNodeWithContentDescription("image", ignoreCase = true, substring = true)
             val imageBounds = image.getBoundsInRoot()
             val title = composeTestRule.onNodeWithText(featured.title)
@@ -35,7 +37,11 @@ class TestNewsType {
     fun checkStandard(){
         val nonfeatured = NewsData.getAllNews().find { !it.isFeatured }
         if(nonfeatured!=null){
-            composeTestRule.setContent { StandardNewsCard(nonfeatured) }
+            composeTestRule.setContent { StandardNewsCard(
+                nonfeatured, navController, Modifier.Companion
+                    .weight(1f)     // po dvije kartice ravnomjerno raspoređene
+                    .height(IntrinsicSize.Min)
+            ) }
             val image = composeTestRule.onNodeWithContentDescription("image", ignoreCase = true, substring = true)
             val imageBounds = image.getBoundsInRoot()
             val title = composeTestRule.onNodeWithText(nonfeatured.title)

@@ -1,129 +1,77 @@
 package etf.ri.rma.newsfeedapp.screen
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import etf.ri.rma.newsfeedapp.model.NewsItem
-import kotlinx.coroutines.selects.select
+import androidx.navigation.NavController
+import etf.ri.rma.newsfeedapp.data.NewsData.getAllNews
+import java.time.Instant
 import java.time.LocalDate
-import java.time.Period
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun NewsList(newsItems: List<NewsItem>,
-             listState: LazyListState,
-             currentFilter: String,
-             currentDateFilter: String,
-             onCategoryChange: (String) -> Unit,
-             onDateChange: (String) -> Unit) {
-    val categories = listOf("Politika", "Sport", "Nauka/Tehnologija", "Magazin", "Sve")
-    val dates = listOf("Godina", "Mjesec", "Nista")
-    val categoryTags = mapOf(
-        "Politika" to "filter_chip_pol",
-        "Sport" to "filter_chip_spo",
-        "Nauka/Tehnologija" to "filter_chip_sci",
-        "Magazin" to "filter_chip_none",
-        "Sve" to "filter_chip_all"
-    )
+fun NewsList(
+    navController: NavController,
+    listState: LazyListState,
+    currentCategoryFilter: String,
+    currentDateFilter: String,
+    explicitStartMillis: Long?,
+    explicitEndMillis: Long?,
+    unwantedWords: List<String>
+) {
+    val formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy")
+    val filteredNews = getAllNews().filter { news ->
+        val published = LocalDate.parse(news.publishedDate, formatter)
+        val now = LocalDate.now()
 
-    Column(
+        val matchesCategory = currentCategoryFilter == "Sve" || news.category == currentCategoryFilter
+        val matchesQuick = when (currentDateFilter) {
+            "Mjesec" -> published.month == now.month && published.year == now.year
+            "Godina" -> published.year == now.year
+            else     -> true
+        }
+        val matchesRange = if (explicitStartMillis != null && explicitEndMillis != null) {
+            val start = Instant.ofEpochMilli(explicitStartMillis)
+                .atZone(ZoneId.systemDefault()).toLocalDate()
+            val end = Instant.ofEpochMilli(explicitEndMillis)
+                .atZone(ZoneId.systemDefault()).toLocalDate()
+            !published.isBefore(start) && !published.isAfter(end)
+        } else true
+        val matchesUnwanted = unwantedWords.none { bad ->
+            news.title.contains(bad, ignoreCase = true)
+                    || news.snippet.contains(bad, ignoreCase = true)
+        }
+
+        matchesCategory && matchesQuick && matchesRange && matchesUnwanted
+    }
+
+    LazyColumn(
         modifier = Modifier
-            .statusBarsPadding()
+            .testTag("news_list")
+            .fillMaxWidth()
+            .padding(8.dp),
+        state = listState
     ) {
-        FlowRow(
-            modifier = Modifier
-                .padding(16.dp, 0.dp)
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy((-5).dp)
-        ) {
-            categories.forEach { category ->
-                val isSelected: Boolean = currentFilter == category
-                FilterChip(
-                    selected = isSelected,
-                    onClick = {
-                        onCategoryChange(
-                            if (currentFilter != category) category else "Sve"
-                        )
-                    },
-                    label = { Text(category) },
-                    modifier = Modifier.testTag(categoryTags[category] ?: "unknown_tag")
-                )
+        if (filteredNews.isEmpty()) {
+            item { MessageCard(currentCategoryFilter) }
+        } else {
+            items(filteredNews) { news ->
+                if (news.isFeatured) FeaturedNewsCard(news, navController)
+                else StandardNewsCard(news, navController)
             }
         }
-        Row(
-            modifier = Modifier
-                .padding(16.dp, 0.dp)
-                .fillMaxWidth(),
-        ) {
-            val isLastMonth: Boolean = currentDateFilter == "Mjesec"
-            val isLastYear: Boolean = currentDateFilter == "Godina"
-            FilterChip(
-                selected = isLastMonth,
-                onClick = {
-                    onDateChange(
-                        if (currentDateFilter != "Mjesec") "Mjesec" else "Nista"
-                    )
-                },
-                label = { Text("U ovom mjesecu") },
-                modifier = Modifier.testTag("filter_chip_date_month")
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            FilterChip(
-                selected = isLastYear,
-                onClick = {
-                    onDateChange(
-                        if (currentDateFilter != "Godina") "Godina" else "Nista"
-                    )
-                },
-                label = { Text("U ovoj godini") },
-                modifier = Modifier.testTag("filter_chip_date_year")
-            )
-        }
-        val filteredNews = newsItems.filter {
-            (it.category == currentFilter || currentFilter == "Sve") &&
-            ((LocalDate.parse(it.publishedDate).month == LocalDate.now().month && currentDateFilter == "Mjesec"
-            && LocalDate.parse(it.publishedDate).year == LocalDate.now().year) ||
-            (LocalDate.parse(it.publishedDate).year == LocalDate.now().year && currentDateFilter == "Godina") ||
-            currentDateFilter == "Nista")
-        }
-        LazyColumn(
-            modifier = Modifier
-                .testTag("news_list")
-                .fillMaxWidth()
-                .padding(8.dp),
-            state = listState
-        ) {
-            if (filteredNews.isEmpty()) {
-                item { MessageCard(currentFilter) }
-            } else {
-                items(filteredNews) { news ->
-                    if (news.isFeatured) FeaturedNewsCard(news)
-                    else StandardNewsCard(news)
-                }
-            }
-        }
-        LaunchedEffect(currentFilter) {
-            listState.scrollToItem(0)
-        }
+    }
+    LaunchedEffect(currentCategoryFilter) {
+        listState.scrollToItem(0)
     }
 }
 
