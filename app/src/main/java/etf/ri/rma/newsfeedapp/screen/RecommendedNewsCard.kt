@@ -37,7 +37,7 @@ fun RecommendedNewsCard(
             .fillMaxWidth(),
         elevation = CardDefaults.cardElevation(6.dp),
         shape = RoundedCornerShape(16.dp),
-        onClick = { navController.navigate("details/${news.id}") }
+        onClick = { navController.navigate("details/${news.uuid}") }
     ) {
         Column(
             modifier = Modifier

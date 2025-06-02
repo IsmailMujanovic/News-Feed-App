@@ -35,7 +35,7 @@ fun StandardNewsCard(news: NewsItem, navController: NavController) {
         elevation = CardDefaults.cardElevation(8.dp),
         shape = RoundedCornerShape(25.dp),
         onClick = {
-            navController.navigate("details/${news.id}")
+            navController.navigate("details/${news.uuid}")
         }
     ) {
         Row(

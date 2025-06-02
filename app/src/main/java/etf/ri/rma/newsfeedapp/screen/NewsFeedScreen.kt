@@ -88,7 +88,8 @@ fun NewsFeedScreen(navController: NavController) {
             FilterChip(
                 selected = isLastMonth,
                 onClick = {
-                    savedState?.set("dateFilter", if (currentDateFilter != "Mjesec") "Mjesec" else "Nista")                },
+                    savedState?.set("dateFilter", if (currentDateFilter != "Mjesec") "Mjesec" else "Nista")
+                },
                 label = { Text("U ovom mjesecu") },
                 modifier = Modifier.testTag("filter_chip_date_month")
             )
@@ -96,7 +97,8 @@ fun NewsFeedScreen(navController: NavController) {
             FilterChip(
                 selected = isLastYear,
                 onClick = {
-                    savedState?.set("dateFilter", if (currentDateFilter != "Godina") "Godina" else "Nista")                },
+                    savedState?.set("dateFilter", if (currentDateFilter != "Godina") "Godina" else "Nista")
+                },
                 label = { Text("U ovoj godini") },
                 modifier = Modifier.testTag("filter_chip_date_year")
             )

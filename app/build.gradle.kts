@@ -57,6 +57,9 @@ dependencies {
     androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-    androidTestImplementation("org.jetbrains.kotlin:kotlin-test-junit")
+    androidTestImplementation(libs.kotlin.test.junit)
     testImplementation(kotlin("test"))
+    implementation(libs.retrofit)
+    implementation(libs.converter.gson)
+    implementation(libs.logging.interceptor)
 }

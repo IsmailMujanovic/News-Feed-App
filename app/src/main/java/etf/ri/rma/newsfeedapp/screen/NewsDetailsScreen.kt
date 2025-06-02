@@ -49,7 +49,7 @@ fun NewsDetailsScreen(
     val related = remember(news) {
         NewsData.getAllNews()
             .asSequence()
-            .filter { it.category == news.category && it.id != news.id }
+            .filter { it.category == news.category && it.uuid != news.uuid }
             .map {
                 val date = LocalDate.parse(it.publishedDate, formatter)
                 val diff = abs(ChronoUnit.DAYS.between(currentDate, date))
@@ -79,7 +79,7 @@ fun NewsDetailsScreen(
         LazyColumn (
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)              // osigurava da sadržaj ne "dobije" ispod bottomBar-a :contentReference[oaicite:0]{index=0}
+                .padding(innerPadding)
                 .statusBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp)

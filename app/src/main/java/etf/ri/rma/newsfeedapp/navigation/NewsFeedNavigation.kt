@@ -29,7 +29,7 @@ fun NewsFeedNavigation() {
             arguments = listOf(navArgument("id") { type = NavType.StringType })
         ) { backStackEntry ->
             val id = backStackEntry.arguments?.getString("id") ?: ""
-            val news = NewsData.getAllNews().firstOrNull() { it.id == id }
+            val news = NewsData.getAllNews().firstOrNull() { it.uuid == id }
             if (news != null) {
                 NewsDetailsScreen(navController, news = news, onBack = { navController.navigate("home") })
             } else {
