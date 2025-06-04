@@ -1,5 +1,6 @@
 package etf.ri.rma.newsfeedapp.screen
 
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -20,10 +21,30 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import etf.ri.rma.newsfeedapp.data.FilterData
+import etf.ri.rma.newsfeedapp.data.network.NewsDAO
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun NewsFeedScreen(navController: NavController) {
+    var initialized = false
+
+    fun initialize() {
+        if (!initialized) {
+            CoroutineScope(Dispatchers.IO).launch {
+                val newsDAO = NewsDAO()
+                try {
+                    newsDAO.fetchAllStoriesFromApi()
+                    initialized = true
+                } catch (e: Exception) {
+                    Log.e("NewsData", "Failed to initialize news data: ${e.message}")
+                }
+            }
+        }
+    }
+
     val listState = rememberLazyListState()
 
     val savedState = navController.currentBackStackEntry?.savedStateHandle

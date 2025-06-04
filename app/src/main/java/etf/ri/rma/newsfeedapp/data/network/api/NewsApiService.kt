@@ -1,13 +1,14 @@
-package etf.ri.rma.newsfeedapp.data
+package etf.ri.rma.newsfeedapp.data.network.api
 
+import etf.ri.rma.newsfeedapp.data.NewsResponse
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-interface TheNewsAPI {
+interface NewsApiService {
     @GET("news/top")
     suspend fun getTopStoriesByCategory(
-        @Query("category") category: String,
+        @Query("categories") category: String,
         @Query("api_token") apiToken: String,
         @Query("language") language: String = "en",
         @Query("limit") limit: Int = 10

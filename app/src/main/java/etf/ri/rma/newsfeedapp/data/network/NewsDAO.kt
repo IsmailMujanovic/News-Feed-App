@@ -1,18 +1,77 @@
-package etf.ri.rma.newsfeedapp.data
+package etf.ri.rma.newsfeedapp.data.network
 
+import etf.ri.rma.newsfeedapp.data.NewsApiItem
+import etf.ri.rma.newsfeedapp.data.NewsData
+import etf.ri.rma.newsfeedapp.data.NewsResponse
+import etf.ri.rma.newsfeedapp.data.NewsRetrofitInstance
+import etf.ri.rma.newsfeedapp.data.network.api.NewsApiService
+import etf.ri.rma.newsfeedapp.data.network.exception.InvalidUUIDException
 import etf.ri.rma.newsfeedapp.model.NewsItem
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
-class InvalidUUIDException(message: String) : Exception(message)
+class NewsDAO(initialData: List<NewsItem> = NewsData.initialNewsData) {
+    private var apiService = NewsRetrofitInstance.apiService
+    private val apiKey = NewsRetrofitInstance.getApiKey()
 
-class NewsDAO {
-    private val apiService = RetrofitInstance.apiService
-    private val apiKey = RetrofitInstance.getApiKey()
+    // Cache for all news fetched during current app session
+    private val allNewsCache = ArrayList<NewsItem>(initialData)
 
-    // Cache to store all retrieved news
-    private val allNewsCache = mutableListOf<NewsItem>()
+    // Cache for news by category
+    private val categoryNewsCache = mutableMapOf<String, List<NewsItem>>()
+
+    // Track when each category was last fetched
+    private val lastFetchTime = mutableMapOf<String, Long>()
+
+    /**
+     * Returns news for the specified category with featured items at the top
+     * @param category Category to get news for
+     * @return List of news items with featured items at the top
+     */
+    suspend fun getNewsForCategoryWithFeatured(category: String): List<NewsItem> {
+        val now = Instant.now().toEpochMilli()
+
+        // Map to API category format
+        val apiCategory = mapCategoryToApiCategory(category)
+        val lastFetch = lastFetchTime[apiCategory] ?: 0L
+
+        // Get cached news for this category
+        val cachedNews = allNewsCache.filter { mapCategoryToApiCategory(it.category) == apiCategory }
+
+        return if (now - lastFetch < 30_000) {
+            // Less than 30s: return all cached news for this category
+            cachedNews
+        } else {
+            // More than 30s: fetch 3 new, add to top as featured
+            val apiNews = apiService.getTopStoriesByCategory(
+                category = apiCategory,
+                apiToken = apiKey,
+                limit = 3
+            ).data.map { it.toNewsItem() }
+
+            // Remove duplicates (by uuid)
+            val newNews = apiNews.filter { apiItem -> cachedNews.none { it.uuid == apiItem.uuid } }
+            allNewsCache.addAll(newNews)
+            lastFetchTime[apiCategory] = now
+
+            // Prepare the list: 3 featured (from API, or from cache if duplicate), then rest as standard
+            val featuredUuids = apiNews.map { it.uuid }
+            val featuredNews = cachedNews.filter { featuredUuids.contains(it.uuid) }
+                .map { it.copy(isFeatured = true) } +
+                    newNews.map { it.copy(isFeatured = true) }
+
+            // Remove featured from cachedNews to avoid duplicates
+            val standardNews = cachedNews.filter { !featuredUuids.contains(it.uuid) }
+                .map { it.copy(isFeatured = false) }
+
+            // Featured at top, then standard
+            (featuredNews.distinctBy { it.uuid } + standardNews)
+        }
+    }
 
     /**
      * Gets top stories from the specified category
@@ -22,6 +81,13 @@ class NewsDAO {
     suspend fun getTopStoriesByCategory(category: String): List<NewsItem> {
         // Map the app category to API category if needed
         val apiCategory = mapCategoryToApiCategory(category)
+
+        val now = Instant.now().toEpochMilli()
+        val lastFetch = lastFetchTime[apiCategory] ?: 0L
+
+        if (now - lastFetch < 30_000 && categoryNewsCache.containsKey(apiCategory)) {
+            return categoryNewsCache[apiCategory] ?: emptyList()
+        }
 
         // Get response from API
         val response = apiService.getTopStoriesByCategory(
@@ -34,6 +100,8 @@ class NewsDAO {
         val newsItems = response.data.map { it.toNewsItem() }
 
         // Cache the results
+        categoryNewsCache[apiCategory] = newsItems
+        lastFetchTime[apiCategory] = now
         allNewsCache.addAll(newsItems)
 
         return newsItems
@@ -82,7 +150,11 @@ class NewsDAO {
             limit = 2
         )
 
-        val similarItems = response.data.map { it.toNewsItem() }
+        val similarItems = response.data
+            .map { it.toNewsItem() }
+            .filter { it.uuid != uuid } // Filter out the original item
+            .distinctBy { it.uuid }     // Ensure no duplicates by UUID
+            .take(2)                    // Take only 2 items
 
         // Cache the results
         allNewsCache.addAll(similarItems)
@@ -129,11 +201,22 @@ class NewsDAO {
     // Map API categories to app categories
     private fun mapApiCategoryToAppCategory(apiCategory: String): String {
         return when (apiCategory.lowercase()) {
-            "tech" -> "Nauka/Tehnologija"
-            "science" -> "Nauka/Tehnologija"
+            "tech" -> "Tehnologija"
+            "science" -> "Nauka"
             "politics" -> "Politika"
             "sports" -> "Sport"
             else -> apiCategory.replaceFirstChar { it.uppercase() }
         }
+    }
+
+    suspend fun fetchAllStoriesFromApi(): List<NewsItem> {
+        val response = apiService.getAllStories(apiToken = apiKey)
+        val newsItems = response.data.map { it.toNewsItem() }
+        allNewsCache.addAll(newsItems)
+        return newsItems
+    }
+
+    fun setApiService(service: NewsApiService) {
+        this.apiService = service
     }
 }

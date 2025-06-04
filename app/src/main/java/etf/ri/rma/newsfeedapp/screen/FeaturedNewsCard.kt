@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import coil.compose.rememberAsyncImagePainter
 import etf.ri.rma.newsfeedapp.R
 import etf.ri.rma.newsfeedapp.model.NewsItem
 
@@ -40,9 +41,9 @@ fun FeaturedNewsCard(news: NewsItem, navController: NavController) {
                 .padding(20.dp, 30.dp),
         ) {
             Image(
-                painter = painterResource(id = R.drawable.breakingnews),
+                painter = rememberAsyncImagePainter(model = news.imageUrl ?: R.drawable.breakingnews),
                 contentScale = ContentScale.Inside,
-                contentDescription = "image",
+                contentDescription = "Featured news image",
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(140.dp)

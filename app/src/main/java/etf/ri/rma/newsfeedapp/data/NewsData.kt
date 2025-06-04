@@ -1,22 +1,22 @@
 package etf.ri.rma.newsfeedapp.data
 
+import etf.ri.rma.newsfeedapp.data.network.ImagaDAO
+import etf.ri.rma.newsfeedapp.data.network.NewsDAO
 import etf.ri.rma.newsfeedapp.model.NewsItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 object NewsData {
 
-    private val newsDAO = NewsDAO()
-    private val imageDAO = ImageDAO()
 
     // Initial news data populated from the web service
-    private val initialNewsData = listOf(
+    val initialNewsData = listOf(
         NewsItem(
             uuid = "ed1a8c50-4ffc-41e1-b0d0-db8f3d933f16",
             title = "Sam Altman's Worldcoin Plummets After Japan Probe Into Crypto Exchange",
             snippet = "Sam Altman's Worldcoin project, which scans people's irises in exchange for a digital ID and cryptocurrency, is facing a probe in Japan over whether a crypto exchange that lists its token is properly registered.",
             imageUrl = "https://assets.bwbx.io/images/users/iqjWHBFdfxIU/ilfMxkj57_cg/v1/1200x800.jpg",
-            category = "Nauka/Tehnologija",
+            category = "Tehnologija",
             isFeatured = true,
             source = "Bloomberg",
             publishedDate = "21-06-2024",
@@ -38,7 +38,7 @@ object NewsData {
             title = "New AI Model Can Predict Protein Structures With Unprecedented Accuracy",
             snippet = "Researchers have developed a new artificial intelligence model that can predict protein structures with greater accuracy than previous methods, potentially revolutionizing drug discovery and development.",
             imageUrl = "https://example.com/protein-ai.jpg",
-            category = "Nauka/Tehnologija",
+            category = "Nauka",
             isFeatured = false,
             source = "Science Today",
             publishedDate = "19-06-2024",
@@ -71,7 +71,7 @@ object NewsData {
             title = "Breakthrough in Quantum Computing Achieved",
             snippet = "Scientists have achieved a significant breakthrough in quantum computing, successfully demonstrating quantum supremacy in a practical application for the first time.",
             imageUrl = "https://example.com/quantum.jpg",
-            category = "Nauka/Tehnologija",
+            category = "Tehnologija",
             isFeatured = true,
             source = "Tech Review",
             publishedDate = "16-06-2024",
@@ -104,7 +104,7 @@ object NewsData {
             title = "Breakthrough Drug Shows Promise for Alzheimer's Treatment",
             snippet = "A new drug developed for Alzheimer's disease has shown promising results in clinical trials, potentially offering hope for millions of patients worldwide.",
             imageUrl = "https://example.com/alzheimers.jpg",
-            category = "Zdravlje",
+            category = "Nauka",
             isFeatured = true,
             source = "Medical Journal",
             publishedDate = "13-06-2024",
@@ -115,7 +115,7 @@ object NewsData {
             title = "Major Cybersecurity Breach Affects Millions",
             snippet = "A major cybersecurity breach has exposed the personal data of millions of users across multiple platforms, raising concerns about online security measures.",
             imageUrl = "https://example.com/cybersecurity.jpg",
-            category = "Nauka/Tehnologija",
+            category = "Tehnologija",
             isFeatured = false,
             source = "Tech Security",
             publishedDate = "12-06-2024",
@@ -123,9 +123,12 @@ object NewsData {
         )
     )
 
+    private val newsDAO = NewsDAO(initialNewsData)
+    private val imageDAO = ImagaDAO()
+
     suspend fun getAllNews(): List<NewsItem> = withContext(Dispatchers.IO) {
         try {
-            val apiNews = newsDAO.getAllStories()
+            val apiNews = newsDAO.fetchAllStoriesFromApi()
             if (apiNews.isNotEmpty()) {
                 return@withContext apiNews
             }
@@ -136,6 +139,10 @@ object NewsData {
             return@withContext initialNewsData
         }
     }
+
+    suspend fun getNewsForCategoryWithFeatured(category: String): List<NewsItem> =
+        newsDAO.getNewsForCategoryWithFeatured(category)
+
 
     // Function to fetch tags for an image URL
     suspend fun getImageTags(imageUrl: String?): ArrayList<String> {
@@ -148,5 +155,23 @@ object NewsData {
         } catch (e: Exception) {
             ArrayList()
         }
+    }
+
+    private val imageTagsCache = mutableMapOf<String, ArrayList<String>>() // imageUrl -> tags
+    private val similarNewsCache = mutableMapOf<String, List<NewsItem>>() // uuid -> similar news
+
+    suspend fun getImageTagsCached(imageUrl: String?): ArrayList<String> {
+        if (imageUrl.isNullOrEmpty()) return ArrayList()
+        imageTagsCache[imageUrl]?.let { return it }
+        val tags = getImageTags(imageUrl)
+        imageTagsCache[imageUrl] = tags
+        return tags
+    }
+
+    suspend fun getSimilarStoriesCached(uuid: String): List<NewsItem> {
+        similarNewsCache[uuid]?.let { return it }
+        val stories = newsDAO.getSimilarStories(uuid)
+        similarNewsCache[uuid] = stories
+        return stories
     }
 }

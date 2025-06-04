@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import coil.compose.rememberAsyncImagePainter
 import etf.ri.rma.newsfeedapp.R
 import etf.ri.rma.newsfeedapp.model.NewsItem
 
@@ -48,9 +49,9 @@ fun StandardNewsCard(news: NewsItem, navController: NavController) {
                 modifier = Modifier.padding(0.dp, 15.dp, 15.dp, 15.dp)
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.newsicon),
-                    contentScale = ContentScale.Inside,
-                    contentDescription = "image",
+                    painter = rememberAsyncImagePainter(model = news.imageUrl ?: R.drawable.newsicon),
+                    contentScale = ContentScale.Crop,
+                    contentDescription = "News image",
                     modifier = Modifier
                         .height(90.dp)
                         .width(90.dp)

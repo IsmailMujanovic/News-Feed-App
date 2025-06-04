@@ -62,4 +62,8 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.converter.gson)
     implementation(libs.logging.interceptor)
+    implementation(libs.coil.compose)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.tls) // For TLS features like HeldCertificate
+    androidTestImplementation(libs.mockwebserver)
 }

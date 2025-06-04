@@ -18,6 +18,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -32,6 +34,9 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.rememberAsyncImagePainter
 
 @Composable
 fun NewsDetailsScreen(
@@ -43,23 +48,17 @@ fun NewsDetailsScreen(
         onBack()
     }
 
+    val tagsState by produceState(initialValue = emptyList<String>(), news.imageUrl) {
+        value = NewsData.getImageTagsCached(news.imageUrl)
+    }
+    val similarState by produceState(initialValue = emptyList<NewsItem>(), news.uuid) {
+        value = NewsData.getSimilarStoriesCached(news.uuid)
+    }
+
     val formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy")
     val currentDate = LocalDate.parse(news.publishedDate, formatter)
 
-    val related = remember(news) {
-        NewsData.getAllNews()
-            .asSequence()
-            .filter { it.category == news.category && it.uuid != news.uuid }
-            .map {
-                val date = LocalDate.parse(it.publishedDate, formatter)
-                val diff = abs(ChronoUnit.DAYS.between(currentDate, date))
-                Triple(it, diff, it.title)
-            }
-            .sortedWith(compareBy({ it.second }, { it.third }))
-            .take(2)
-            .map { it.first }
-            .toList()
-    }
+
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -146,6 +145,35 @@ fun NewsDetailsScreen(
                 )
             }
 
+            // News image
+            item {
+                if (!news.imageUrl.isNullOrEmpty()) {
+                    Image(
+                        painter = rememberAsyncImagePainter(news.imageUrl),
+                        contentDescription = "News image",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(200.dp)
+                            .padding(vertical = 8.dp)
+                    )
+                }
+            }
+
+            // Image tags
+            item {
+                if (tagsState.isNotEmpty()) {
+                    Text(
+                        text = "Oznake slike: " + tagsState.joinToString(", "),
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
+                    )
+                }
+            }
+
             item { Spacer(Modifier.height(24.dp)) }
 
             item {
@@ -163,7 +191,7 @@ fun NewsDetailsScreen(
                         .height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    related.take(2).forEachIndexed { index, item ->
+                    similarState.take(2).forEachIndexed { index, item ->
                         RecommendedNewsCard(
                             news = item,
                             navController = navController,

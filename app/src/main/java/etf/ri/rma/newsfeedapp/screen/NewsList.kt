@@ -8,11 +8,14 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import etf.ri.rma.newsfeedapp.data.NewsData.getAllNews
+import etf.ri.rma.newsfeedapp.model.NewsItem
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -28,8 +31,11 @@ fun NewsList(
     explicitEndMillis: Long?,
     unwantedWords: List<String>
 ) {
+    val newsState by produceState(initialValue = emptyList<NewsItem>(), currentCategoryFilter) {
+        value = getAllNews()
+    }
     val formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy")
-    val filteredNews = getAllNews().filter { news ->
+    val filteredNews = newsState.filter { news ->
         val published = LocalDate.parse(news.publishedDate, formatter)
         val now = LocalDate.now()
 
