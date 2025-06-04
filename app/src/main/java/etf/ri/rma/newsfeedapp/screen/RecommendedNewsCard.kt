@@ -23,6 +23,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil.compose.rememberAsyncImagePainter
 import etf.ri.rma.newsfeedapp.R
 
 @Composable
@@ -48,9 +49,9 @@ fun RecommendedNewsCard(
                 modifier = Modifier.padding(15.dp)
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.recommendednewsicon),
+                    painter = rememberAsyncImagePainter(model = news.imageUrl ?: R.drawable.recommendednewsicon),
                     contentDescription = "Preview image",
-                    contentScale = ContentScale.Inside,
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(110.dp)

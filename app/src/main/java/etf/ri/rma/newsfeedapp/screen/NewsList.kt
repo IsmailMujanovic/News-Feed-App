@@ -10,12 +10,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import etf.ri.rma.newsfeedapp.data.NewsData.getAllNews
+import etf.ri.rma.newsfeedapp.data.NewsData
 import etf.ri.rma.newsfeedapp.model.NewsItem
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -31,20 +33,31 @@ fun NewsList(
     explicitEndMillis: Long?,
     unwantedWords: List<String>
 ) {
+    val coroutineScope = rememberCoroutineScope()
+
+    // Fetch news based on category filter
     val newsState by produceState(initialValue = emptyList<NewsItem>(), currentCategoryFilter) {
-        value = getAllNews()
+        if (currentCategoryFilter == "Sve") {
+            value = NewsData.getAllNews()
+        } else {
+            // Get top news for the selected category
+            value = NewsData.getTopNewsByCategory(currentCategoryFilter)
+        }
     }
+
     val formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy")
     val filteredNews = newsState.filter { news ->
         val published = LocalDate.parse(news.publishedDate, formatter)
         val now = LocalDate.now()
 
-        val matchesCategory = currentCategoryFilter == "Sve" || news.category == currentCategoryFilter
+        // Apply date filters
         val matchesQuick = when (currentDateFilter) {
             "Mjesec" -> published.month == now.month && published.year == now.year
             "Godina" -> published.year == now.year
             else     -> true
         }
+
+        // Apply date range filter
         val matchesRange = if (explicitStartMillis != null && explicitEndMillis != null) {
             val start = Instant.ofEpochMilli(explicitStartMillis)
                 .atZone(ZoneId.systemDefault()).toLocalDate()
@@ -52,12 +65,14 @@ fun NewsList(
                 .atZone(ZoneId.systemDefault()).toLocalDate()
             !published.isBefore(start) && !published.isAfter(end)
         } else true
+
+        // Filter out unwanted words
         val matchesUnwanted = unwantedWords.none { bad ->
-            news.title.contains(bad, ignoreCase = true)
-                    || news.snippet.contains(bad, ignoreCase = true)
+            news.title.contains(bad, ignoreCase = true) ||
+                    news.snippet.contains(bad, ignoreCase = true)
         }
 
-        matchesCategory && matchesQuick && matchesRange && matchesUnwanted
+        matchesQuick && matchesRange && matchesUnwanted
     }
 
     LazyColumn(
@@ -70,16 +85,22 @@ fun NewsList(
         if (filteredNews.isEmpty()) {
             item { MessageCard(currentCategoryFilter) }
         } else {
-            items(filteredNews) { news ->
-                if (news.isFeatured) FeaturedNewsCard(news, navController)
-                else StandardNewsCard(news, navController)
+            // First show featured news
+            val featuredNews = filteredNews.filter { it.isFeatured }
+            val standardNews = filteredNews.filter { !it.isFeatured }
+
+            items(featuredNews) { news ->
+                FeaturedNewsCard(news, navController)
+            }
+
+            items(standardNews) { news ->
+                StandardNewsCard(news, navController)
             }
         }
     }
+
+    // Scroll to the top when category changes
     LaunchedEffect(currentCategoryFilter) {
         listState.scrollToItem(0)
     }
 }
-
-
-

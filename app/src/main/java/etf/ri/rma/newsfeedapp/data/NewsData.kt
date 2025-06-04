@@ -1,177 +1,229 @@
 package etf.ri.rma.newsfeedapp.data
 
-import etf.ri.rma.newsfeedapp.data.network.ImagaDAO
 import etf.ri.rma.newsfeedapp.data.network.NewsDAO
 import etf.ri.rma.newsfeedapp.model.NewsItem
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.runBlocking
+import java.util.UUID
 
 object NewsData {
+    private val newsDAO = NewsDAO()
+    private val initialNewsList = createInitialNewsList()
+    private val allNewsCache = mutableListOf<NewsItem>().apply {
+        addAll(initialNewsList)
+    }
+    private val imageTagsCache = mutableMapOf<String, List<String>>()
+    private val similarStoriesCache = mutableMapOf<String, List<NewsItem>>()
+    private var isInitialized = false
 
-
-    // Initial news data populated from the web service
-    val initialNewsData = listOf(
-        NewsItem(
-            uuid = "ed1a8c50-4ffc-41e1-b0d0-db8f3d933f16",
-            title = "Sam Altman's Worldcoin Plummets After Japan Probe Into Crypto Exchange",
-            snippet = "Sam Altman's Worldcoin project, which scans people's irises in exchange for a digital ID and cryptocurrency, is facing a probe in Japan over whether a crypto exchange that lists its token is properly registered.",
-            imageUrl = "https://assets.bwbx.io/images/users/iqjWHBFdfxIU/ilfMxkj57_cg/v1/1200x800.jpg",
-            category = "Tehnologija",
-            isFeatured = true,
-            source = "Bloomberg",
-            publishedDate = "21-06-2024",
-            imageTags = ArrayList(listOf("business", "finance", "cryptocurrency", "technology"))
-        ),
-        NewsItem(
-            uuid = "62aa1b4d-7a34-45e9-8c37-d42cb6c5b7ce",
-            title = "DeSantis Takes the Lead in GOP Primary, But Trump Remains Strong",
-            snippet = "Florida Governor Ron DeSantis has taken a narrow lead in the Republican primary race according to recent polls, though former President Donald Trump maintains strong support among the party base.",
-            imageUrl = "https://example.com/desantis.jpg",
-            category = "Politika",
-            isFeatured = true,
-            source = "Political Observer",
-            publishedDate = "20-06-2024",
-            imageTags = ArrayList(listOf("politics", "election", "republican", "campaign"))
-        ),
-        NewsItem(
-            uuid = "f7b86c21-8e5d-4c38-9a1a-f7e42c0da788",
-            title = "New AI Model Can Predict Protein Structures With Unprecedented Accuracy",
-            snippet = "Researchers have developed a new artificial intelligence model that can predict protein structures with greater accuracy than previous methods, potentially revolutionizing drug discovery and development.",
-            imageUrl = "https://example.com/protein-ai.jpg",
-            category = "Nauka",
-            isFeatured = false,
-            source = "Science Today",
-            publishedDate = "19-06-2024",
-            imageTags = ArrayList(listOf("science", "research", "artificial intelligence", "biology"))
-        ),
-        NewsItem(
-            uuid = "d5a1e8c2-3f9b-4b7a-8d0c-c9e6f3b5a842",
-            title = "Manchester United Secures Major Sponsorship Deal",
-            snippet = "Manchester United has announced a record-breaking sponsorship deal worth over £200 million, providing a significant boost to the club's finances ahead of the new season.",
-            imageUrl = "https://example.com/manutd.jpg",
-            category = "Sport",
-            isFeatured = false,
-            source = "Sports Network",
-            publishedDate = "18-06-2024",
-            imageTags = ArrayList(listOf("football", "soccer", "sports", "business"))
-        ),
-        NewsItem(
-            uuid = "a3c2d6e8-4f5a-9b7c-1d2e-3f4a5b6c7d8e",
-            title = "Climate Change Summit Reaches Landmark Agreement",
-            snippet = "World leaders have reached a landmark agreement at the latest climate change summit, committing to more ambitious carbon reduction targets and increased funding for renewable energy projects.",
-            imageUrl = "https://example.com/climate-summit.jpg",
-            category = "Politika",
-            isFeatured = false,
-            source = "Global News",
-            publishedDate = "17-06-2024",
-            imageTags = ArrayList(listOf("climate", "environment", "politics", "global"))
-        ),
-        NewsItem(
-            uuid = "b4e2d1c3-8f7a-6e5d-4c3b-2a1d9f8e7d6c",
-            title = "Breakthrough in Quantum Computing Achieved",
-            snippet = "Scientists have achieved a significant breakthrough in quantum computing, successfully demonstrating quantum supremacy in a practical application for the first time.",
-            imageUrl = "https://example.com/quantum.jpg",
-            category = "Tehnologija",
-            isFeatured = true,
-            source = "Tech Review",
-            publishedDate = "16-06-2024",
-            imageTags = ArrayList(listOf("quantum", "computing", "technology", "science"))
-        ),
-        NewsItem(
-            uuid = "9c8b7a6d-5e4f-3c2d-1b0a-9f8e7d6c5b4a",
-            title = "Record Breaking Performance at Swimming Championships",
-            snippet = "Multiple world records were broken at the International Swimming Championships, with several athletes qualifying for the upcoming Olympic Games.",
-            imageUrl = "https://example.com/swimming.jpg",
-            category = "Sport",
-            isFeatured = true,
-            source = "Sports Chronicle",
-            publishedDate = "15-06-2024",
-            imageTags = ArrayList(listOf("swimming", "sports", "championship", "olympic"))
-        ),
-        NewsItem(
-            uuid = "7f6e5d4c-3b2a-1f0e-9d8c-7b6a5d4c3b2a",
-            title = "Economic Growth Exceeds Expectations in Q2",
-            snippet = "The economy has grown at a faster rate than analysts predicted in the second quarter, with key sectors showing robust recovery despite global challenges.",
-            imageUrl = "https://example.com/economy.jpg",
-            category = "Ekonomija",
-            isFeatured = false,
-            source = "Financial Times",
-            publishedDate = "14-06-2024",
-            imageTags = ArrayList(listOf("economy", "finance", "business", "growth"))
-        ),
-        NewsItem(
-            uuid = "5d4c3b2a-1f0e-9d8c-7b6a-5d4c3b2a1f0e",
-            title = "Breakthrough Drug Shows Promise for Alzheimer's Treatment",
-            snippet = "A new drug developed for Alzheimer's disease has shown promising results in clinical trials, potentially offering hope for millions of patients worldwide.",
-            imageUrl = "https://example.com/alzheimers.jpg",
-            category = "Nauka",
-            isFeatured = true,
-            source = "Medical Journal",
-            publishedDate = "13-06-2024",
-            imageTags = ArrayList(listOf("medicine", "health", "research", "alzheimers"))
-        ),
-        NewsItem(
-            uuid = "3b2a1f0e-9d8c-7b6a-5d4c-3b2a1f0e9d8c",
-            title = "Major Cybersecurity Breach Affects Millions",
-            snippet = "A major cybersecurity breach has exposed the personal data of millions of users across multiple platforms, raising concerns about online security measures.",
-            imageUrl = "https://example.com/cybersecurity.jpg",
-            category = "Tehnologija",
-            isFeatured = false,
-            source = "Tech Security",
-            publishedDate = "12-06-2024",
-            imageTags = ArrayList(listOf("cybersecurity", "technology", "data", "privacy"))
+    // Create initial list of 10 news items from different categories
+    private fun createInitialNewsList(): List<NewsItem> {
+        return listOf(
+            NewsItem(
+                uuid = "bec5c4b3-7a0d-431d-acd5-5bc30fd3fa3e",
+                title = "Elon Musk criticism of Trump tax bill frustrates some Republicans",
+                snippet = "Elon Musk criticized House Republicans' bill for increasing the budget deficit, while GOP lawmakers argue it benefits middle-class families with tax relief.",
+                imageUrl = "https://static.foxnews.com/foxnews.com/content/uploads/2025/02/elon-musk-3.png",
+                category = "Politika",
+                isFeatured = true,
+                source = "foxnews.com",
+                publishedDate = "29-05-2025"
+            ),
+            NewsItem(
+                uuid = "67bed2c1-716c-430e-8e9e-56e4d8804058",
+                title = "Italian Princess Crashes Headfirst Into a Wall While on Motorcycle",
+                snippet = "Princess Maria Carolina is recovering after a harrowing accident. The Italian royal shared on social media that she had been involved in a scary motorcycle accident.",
+                imageUrl = "https://akns-images.eonline.com/eol_images/Entire_Site/20250529/538a9b13-556c-49dc-abcb-fbec3fda2687_1748527585.jpg",
+                category = "Magazin",
+                isFeatured = false,
+                source = "eonline.com",
+                publishedDate = "29-05-2025"
+            ),
+            NewsItem(
+                uuid = "236bea50-1dea-4ba7-a481-790af87c3584",
+                title = "Blink's budget buzzer gets some worthwhile upgrades",
+                snippet = "Amazon's budget security camera company, Blink, has launched the second generation of its popular video doorbell with head-to-toe view and person detection.",
+                imageUrl = "https://platform.theverge.com/wp-content/uploads/sites/2/2025/05/Blink-Video-Doorbell-1.jpg",
+                category = "Tehnologija",
+                isFeatured = true,
+                source = "theverge.com",
+                publishedDate = "29-05-2025"
+            ),
+            NewsItem(
+                uuid = UUID.randomUUID().toString(),
+                title = "Znanstvenici otkrili novu vrstu u Jadranskom moru",
+                snippet = "Tim istraživača otkrio je novu vrstu morskog beskralježnjaka koji bi mogao imati značajan utjecaj na lokalni ekosustav.",
+                imageUrl = "https://example.com/science-image1.jpg",
+                category = "Nauka",
+                isFeatured = false,
+                source = "znanost.hr",
+                publishedDate = "28-05-2025"
+            ),
+            NewsItem(
+                uuid = UUID.randomUUID().toString(),
+                title = "Hajduk osigurao naslov prvaka Hrvatske",
+                snippet = "Nakon dramatične utakmice, Hajduk je osigurao naslov prvaka Hrvatske prvi put nakon više od 15 godina.",
+                imageUrl = "https://example.com/sport-image1.jpg",
+                category = "Sport",
+                isFeatured = true,
+                source = "sport.hr",
+                publishedDate = "27-05-2025"
+            ),
+            NewsItem(
+                uuid = UUID.randomUUID().toString(),
+                title = "Apple najavio revolucionarni AR uređaj",
+                snippet = "Nakon godina spekulacija, Apple je konačno predstavio svoj novi AR uređaj koji obećava promijeniti način na koji koristimo tehnologiju.",
+                imageUrl = "https://example.com/tech-image1.jpg",
+                category = "Tehnologija",
+                isFeatured = false,
+                source = "techradar.com",
+                publishedDate = "26-05-2025"
+            ),
+            NewsItem(
+                uuid = UUID.randomUUID().toString(),
+                title = "Nova studija pokazuje napredak u liječenju Alzheimerove bolesti",
+                snippet = "Znanstvenici su postigli značajan napredak u razvoju novog lijeka koji pokazuje obećavajuće rezultate u usporavanju progresije Alzheimerove bolesti.",
+                imageUrl = "https://example.com/science-image2.jpg",
+                category = "Nauka",
+                isFeatured = true,
+                source = "science.org",
+                publishedDate = "25-05-2025"
+            ),
+            NewsItem(
+                uuid = UUID.randomUUID().toString(),
+                title = "Predsjednik najavio nove ekonomske reforme",
+                snippet = "U jučerašnjem obraćanju naciji, predsjednik je najavio sveobuhvatne ekonomske reforme usmjerene na povećanje zaposlenosti i gospodarski rast.",
+                imageUrl = "https://example.com/politics-image1.jpg",
+                category = "Politika",
+                isFeatured = false,
+                source = "politik.hr",
+                publishedDate = "24-05-2025"
+            ),
+            NewsItem(
+                uuid = UUID.randomUUID().toString(),
+                title = "Novak Đoković osvojio 25. Grand Slam naslov",
+                snippet = "Srpski tenisač Novak Đoković osvojio je svoj 25. Grand Slam naslov, postavivši novi rekord u povijesti tenisa.",
+                imageUrl = "https://example.com/sport-image2.jpg",
+                category = "Sport",
+                isFeatured = false,
+                source = "eurosport.com",
+                publishedDate = "23-05-2025"
+            ),
+            NewsItem(
+                uuid = UUID.randomUUID().toString(),
+                title = "Popularna glumica dobila glavnu ulogu u novom blockbusteru",
+                snippet = "Hollywood je u iščekivanju nakon što je potvrđeno da će popularna glumica preuzeti glavnu ulogu u nadolazećem blockbusteru.",
+                imageUrl = "https://example.com/entertainment-image1.jpg",
+                category = "Magazin",
+                isFeatured = true,
+                source = "hollywood.com",
+                publishedDate = "22-05-2025"
+            )
         )
-    )
-
-    private val newsDAO = NewsDAO(initialNewsData)
-    private val imageDAO = ImagaDAO()
-
-    suspend fun getAllNews(): List<NewsItem> = withContext(Dispatchers.IO) {
-        try {
-            val apiNews = newsDAO.fetchAllStoriesFromApi()
-            if (apiNews.isNotEmpty()) {
-                return@withContext apiNews
-            }
-            // If no API news fetched yet, return initial data populated from web service
-            return@withContext initialNewsData
-        } catch (e: Exception) {
-            // In case of error, return initial data
-            return@withContext initialNewsData
-        }
     }
 
-    suspend fun getNewsForCategoryWithFeatured(category: String): List<NewsItem> =
-        newsDAO.getNewsForCategoryWithFeatured(category)
-
-
-    // Function to fetch tags for an image URL
-    suspend fun getImageTags(imageUrl: String?): ArrayList<String> {
-        if (imageUrl == null || imageUrl.isEmpty()) {
-            return ArrayList()
-        }
-
-        return try {
-            ArrayList(imageDAO.getTags(imageUrl))
-        } catch (e: Exception) {
-            ArrayList()
-        }
+    // Get all news items (initial + fetched)
+    fun getAllNews(): List<NewsItem> {
+        return allNewsCache.distinctBy { it.uuid }
     }
 
-    private val imageTagsCache = mutableMapOf<String, ArrayList<String>>() // imageUrl -> tags
-    private val similarNewsCache = mutableMapOf<String, List<NewsItem>>() // uuid -> similar news
+    // Add news to cache
+    fun addNewsToCache(news: List<NewsItem>) {
+        allNewsCache.addAll(news)
+    }
 
-    suspend fun getImageTagsCached(imageUrl: String?): ArrayList<String> {
-        if (imageUrl.isNullOrEmpty()) return ArrayList()
+    // Get top news by category with caching logic
+    suspend fun getTopNewsByCategory(category: String): List<NewsItem> {
+        val apiCategory = mapCategoryToApiCategory(category)
+
+        // Get existing news from this category
+        val existingNews = allNewsCache.filter {
+            mapApiCategoryToAppCategory(it.category.lowercase()) == category
+        }
+
+        // Get 3 featured news from category (either from API or cached)
+        val featuredNews = try {
+            val newItems = newsDAO.getTopStoriesByCategory(apiCategory)
+            addNewsToCache(newItems) // Add to our global cache
+            newItems
+        } catch (e: Exception) {
+            emptyList()
+        }
+
+        // Ensure featured news are at the top, no duplicates, and existing items that
+        // match featured are marked as featured
+        val result = combineNewsWithFeatured(existingNews, featuredNews)
+
+        return result
+    }
+
+    // Get image tags with caching
+    suspend fun getImageTagsCached(imageUrl: String?): List<String> {
+        if (imageUrl == null) return emptyList()
+
+        // Return cached tags if available
         imageTagsCache[imageUrl]?.let { return it }
-        val tags = getImageTags(imageUrl)
-        imageTagsCache[imageUrl] = tags
-        return tags
+
+        // Otherwise try to fetch tags
+        return try {
+            // Imagine we have an ImagaDAO to fetch tags
+            // val tags = imagaDAO.getTags(imageUrl)
+            // For now, return dummy tags
+            val tags = listOf("news", "current events", "media")
+            imageTagsCache[imageUrl] = tags
+            tags
+        } catch (e: Exception) {
+            emptyList()
+        }
     }
 
+    // Get similar stories with caching
     suspend fun getSimilarStoriesCached(uuid: String): List<NewsItem> {
-        similarNewsCache[uuid]?.let { return it }
-        val stories = newsDAO.getSimilarStories(uuid)
-        similarNewsCache[uuid] = stories
-        return stories
+        // Return cached similar stories if available
+        similarStoriesCache[uuid]?.let { return it }
+
+        // Otherwise try to fetch similar stories
+        return try {
+            val similar = newsDAO.getSimilarStories(uuid)
+            similarStoriesCache[uuid] = similar
+            addNewsToCache(similar) // Add to our global cache
+            similar
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    // Helper functions
+    private fun mapCategoryToApiCategory(category: String): String {
+        return when (category.lowercase()) {
+            "nauka" -> "science"
+            "tehnologija" -> "tech"
+            "politika" -> "politics"
+            "sport" -> "sports"
+            "magazin" -> "entertainment"
+            else -> category.lowercase()
+        }
+    }
+
+    private fun mapApiCategoryToAppCategory(apiCategory: String): String {
+        return when (apiCategory.lowercase()) {
+            "tech" -> "Tehnologija"
+            "science" -> "Nauka"
+            "politics" -> "Politika"
+            "sports" -> "Sport"
+            "entertainment" -> "Magazin"
+            else -> apiCategory.replaceFirstChar { it.uppercase() }
+        }
+    }
+
+    private fun combineNewsWithFeatured(existingNews: List<NewsItem>, featuredNews: List<NewsItem>): List<NewsItem> {
+        // Create a mutable copy of existing news with isFeatured set to false
+        val standardNews = existingNews.map { it.copy(isFeatured = false) }
+
+        // Create a list for featured news
+        val featuredNewsUpdated = featuredNews.map { it.copy(isFeatured = true) }
+
+        // Return featured at top, then standard (with duplicates removed)
+        return (featuredNewsUpdated.distinctBy { it.uuid } + standardNews)
+            .distinctBy { it.uuid }
     }
 }

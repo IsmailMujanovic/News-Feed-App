@@ -14,7 +14,7 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.UUID
 
-class NewsDAO(initialData: List<NewsItem> = NewsData.initialNewsData) {
+class NewsDAO(initialData: List<NewsItem> = emptyList()) {
     private var apiService = NewsRetrofitInstance.apiService
     private val apiKey = NewsRetrofitInstance.getApiKey()
 
