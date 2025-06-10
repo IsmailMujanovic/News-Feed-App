@@ -219,4 +219,22 @@ class NewsDAO(initialData: List<NewsItem> = emptyList()) {
     fun setApiService(service: NewsApiService) {
         this.apiService = service
     }
+
+
+    suspend fun getSimilarWithSource(uuidnews: String, source: String): String? {
+        try {
+            UUID.fromString(uuidnews)
+        } catch (e: IllegalArgumentException) {
+            throw InvalidUUIDException("Invalid UUID format: $uuidnews")
+        }
+
+        val response = apiService.getSimilarStories(
+            uuid = uuidnews,
+            apiToken = apiKey,
+            limit = 5
+        )
+
+        val similar = response.data.firstOrNull { it.source.equals(source, ignoreCase = true) }
+        return similar?.url
+    }
 }

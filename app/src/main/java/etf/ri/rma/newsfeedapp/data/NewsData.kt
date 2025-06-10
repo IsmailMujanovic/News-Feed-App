@@ -6,7 +6,7 @@ import kotlinx.coroutines.runBlocking
 import java.util.UUID
 
 object NewsData {
-    private val newsDAO = NewsDAO()
+    val newsDAO = NewsDAO()
     private val initialNewsList = createInitialNewsList()
     private val allNewsCache = mutableListOf<NewsItem>().apply {
         addAll(initialNewsList)

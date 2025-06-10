@@ -1,5 +1,6 @@
 package etf.ri.rma.newsfeedapp.screen
 
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -35,8 +36,14 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 import androidx.compose.foundation.Image
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
 import coil.compose.rememberAsyncImagePainter
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
 @Composable
 fun NewsDetailsScreen(
@@ -55,9 +62,9 @@ fun NewsDetailsScreen(
         value = NewsData.getSimilarStoriesCached(news.uuid)
     }
 
-    val formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy")
-    val currentDate = LocalDate.parse(news.publishedDate, formatter)
-
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    var nextUrl by remember { mutableStateOf<String?>(null) }
 
 
     Scaffold(
@@ -171,6 +178,27 @@ fun NewsDetailsScreen(
                             .fillMaxWidth()
                             .padding(vertical = 8.dp)
                     )
+                }
+            }
+
+            item {
+                Button(
+                    onClick = {
+                        coroutineScope.launch {
+                            nextUrl = NewsData
+                                .newsDAO
+                                .getSimilarWithSource(news.uuid, news.source)
+                            nextUrl?.let {
+                                val intent = Intent(Intent.ACTION_VIEW, it.toUri())
+                                context.startActivity(intent)
+                            }
+                        }
+                    },
+                    modifier = Modifier
+                        .height(50.dp)
+                        .fillMaxWidth()
+                ) {
+                    Text("Otvori sljedeću", fontSize = 20.sp)
                 }
             }
 
