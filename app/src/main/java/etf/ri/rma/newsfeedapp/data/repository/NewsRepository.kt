@@ -4,9 +4,9 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import etf.ri.rma.newsfeedapp.data.NewsDatabase
-import etf.ri.rma.newsfeedapp.data.database.entities.NewsEntity
 import etf.ri.rma.newsfeedapp.data.network.ImagaDAO
 import etf.ri.rma.newsfeedapp.data.network.NewsDAO
+import etf.ri.rma.newsfeedapp.model.News
 import etf.ri.rma.newsfeedapp.model.NewsItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -59,7 +59,7 @@ class NewsRepository(
         return database.newsDao().getNewsEntityByImageUrl(imageUrl)?.toNewsItem()
     }
 
-    suspend fun getNewsEntityByUuid(uuid: String): NewsEntity? {
+    suspend fun getNewsEntityByUuid(uuid: String): News? {
         return withContext(Dispatchers.IO) {
             database.newsDao().getNewsEntityByUuid(uuid)
         }
@@ -73,7 +73,7 @@ class NewsRepository(
         val tagsToUse = if (tags.isNotEmpty()) tags else tagStrings
 
         // Save the news entity
-        val newsEntity = NewsEntity.fromNewsItem(newsItem)
+        val newsEntity = News.fromNewsItem(newsItem)
         val newsId = database.newsDao().insertNews(newsEntity)
 
         // Add tags if available

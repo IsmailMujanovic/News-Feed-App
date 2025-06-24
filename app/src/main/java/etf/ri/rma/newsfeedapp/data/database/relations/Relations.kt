@@ -3,23 +3,23 @@ package etf.ri.rma.newsfeedapp.data.database.relations
 import androidx.room.Embedded
 import androidx.room.Junction
 import androidx.room.Relation
-import etf.ri.rma.newsfeedapp.data.database.entities.NewsEntity
-import etf.ri.rma.newsfeedapp.data.database.entities.NewsTagCrossRef
-import etf.ri.rma.newsfeedapp.data.database.entities.TagEntity
+import etf.ri.rma.newsfeedapp.model.News
 import etf.ri.rma.newsfeedapp.model.NewsItem
+import etf.ri.rma.newsfeedapp.model.NewsTags
+import etf.ri.rma.newsfeedapp.model.Tags
 
 data class NewsWithTags(
-    @Embedded val news: NewsEntity,
+    @Embedded val news: News,
     @Relation(
         parentColumn = "id",
         entityColumn = "id",
         associateBy = Junction(
-            value = NewsTagCrossRef::class,
+            value = NewsTags::class,
             parentColumn = "newsId",
             entityColumn = "tagId"
         )
     )
-    val tags: List<TagEntity>
+    val tags: List<Tags>
 ) {
     fun toNewsItem(): NewsItem {
         return news.toNewsItem(tags.map { it.value })
@@ -27,15 +27,15 @@ data class NewsWithTags(
 }
 
 data class TagWithNews(
-    @Embedded val tag: TagEntity,
+    @Embedded val tag: Tags,
     @Relation(
         parentColumn = "id",
         entityColumn = "id",
         associateBy = Junction(
-            value = NewsTagCrossRef::class,
+            value = NewsTags::class,
             parentColumn = "tagId",
             entityColumn = "newsId"
         )
     )
-    val news: List<NewsEntity>
+    val news: List<News>
 )

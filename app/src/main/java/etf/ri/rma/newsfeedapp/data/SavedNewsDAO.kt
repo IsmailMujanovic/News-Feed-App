@@ -1,11 +1,11 @@
 package etf.ri.rma.newsfeedapp.data
 
 import etf.ri.rma.newsfeedapp.data.NewsDatabase
-import etf.ri.rma.newsfeedapp.data.database.entities.NewsEntity
-import etf.ri.rma.newsfeedapp.data.database.entities.NewsTagCrossRef
-import etf.ri.rma.newsfeedapp.data.database.entities.TagEntity
+import etf.ri.rma.newsfeedapp.model.News
 import etf.ri.rma.newsfeedapp.model.NewsItem
+import etf.ri.rma.newsfeedapp.model.NewsTags
 import etf.ri.rma.newsfeedapp.model.TagValue
+import etf.ri.rma.newsfeedapp.model.Tags
 import kotlinx.coroutines.flow.first
 import java.util.ArrayList
 
@@ -23,7 +23,7 @@ class SavedNewsDAO(private val database: NewsDatabase) {
         }
 
         // Convert to entity and insert
-        val newsEntity = NewsEntity.fromNewsItem(news)
+        val newsEntity = News.fromNewsItem(news)
         val newsId = database.newsDao().insertNews(newsEntity)
 
         // Save tags if present
@@ -72,7 +72,7 @@ class SavedNewsDAO(private val database: NewsDatabase) {
         val existingTagsToUse = tags.filter { existingTagValues.contains(it) }
 
         // Insert new tags and get their IDs
-        val newTagEntities = newTags.map { TagEntity(value = it) }
+        val newTagEntities = newTags.map { Tags(value = it) }
         val newTagIds = database.tagDao().insertTags(newTagEntities)
 
         // Get IDs of existing tags that we need
@@ -82,7 +82,7 @@ class SavedNewsDAO(private val database: NewsDatabase) {
 
         // Create cross-references for all tags (new and existing)
         val crossRefs = (newTagIds + existingTagIds).map { tagId ->
-            NewsTagCrossRef(newsId = newsId.toLong(), tagId = tagId)
+            NewsTags(newsId = newsId.toLong(), tagId = tagId)
         }
 
         // Insert the cross-references

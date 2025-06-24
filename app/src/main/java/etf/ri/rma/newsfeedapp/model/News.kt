@@ -1,12 +1,11 @@
-package etf.ri.rma.newsfeedapp.data.database.entities
+// In model/News.kt
+package etf.ri.rma.newsfeedapp.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
-import etf.ri.rma.newsfeedapp.model.NewsItem
-import etf.ri.rma.newsfeedapp.model.TagValue
 
-@Entity(tableName = "news")
-data class NewsEntity(
+@Entity(tableName = "News")
+data class News(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val uuid: String,
     val title: String,
@@ -18,8 +17,8 @@ data class NewsEntity(
     val publishedDate: String
 ) {
     companion object {
-        fun fromNewsItem(newsItem: NewsItem): NewsEntity {
-            return NewsEntity(
+        fun fromNewsItem(newsItem: NewsItem): News {
+            return News(
                 uuid = newsItem.uuid,
                 title = newsItem.title,
                 snippet = newsItem.snippet,
@@ -46,18 +45,3 @@ data class NewsEntity(
         )
     }
 }
-
-@Entity(tableName = "Tags")
-data class TagEntity(
-    @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val value: String
-)
-
-@Entity(
-    tableName = "NewsTags",
-    primaryKeys = ["newsId", "tagId"]
-)
-data class NewsTagCrossRef(
-    val newsId: Long,
-    val tagId: Long
-)

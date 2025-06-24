@@ -5,10 +5,10 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
-import etf.ri.rma.newsfeedapp.data.database.entities.NewsEntity
-import etf.ri.rma.newsfeedapp.data.database.entities.NewsTagCrossRef
-import etf.ri.rma.newsfeedapp.data.database.entities.TagEntity
 import etf.ri.rma.newsfeedapp.data.database.relations.NewsWithTags
+import etf.ri.rma.newsfeedapp.model.News
+import etf.ri.rma.newsfeedapp.model.NewsTags
+import etf.ri.rma.newsfeedapp.model.Tags
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -26,10 +26,10 @@ interface NewsDao {
     suspend fun getNewsWithTagsByUuid(uuid: String): NewsWithTags?
 
     @Query("SELECT * FROM news WHERE imageUrl = :imageUrl")
-    suspend fun getNewsEntityByImageUrl(imageUrl: String): NewsEntity?
+    suspend fun getNewsEntityByImageUrl(imageUrl: String): News?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertNews(news: NewsEntity): Long
+    suspend fun insertNews(news: News): Long
 
     @Query("DELETE FROM news WHERE uuid = :uuid")
     suspend fun deleteNewsByUuid(uuid: String)
@@ -48,25 +48,25 @@ interface NewsDao {
 
     // Add this query to NewsDao interface
     @Query("SELECT * FROM news WHERE uuid = :uuid")
-    suspend fun getNewsEntityByUuid(uuid: String): NewsEntity?
+    suspend fun getNewsEntityByUuid(uuid: String): News?
 }
 
 @Dao
 interface TagDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insertTags(tags: List<TagEntity>): List<Long>
+    suspend fun insertTags(tags: List<Tags>): List<Long>
 
     @Query("SELECT * FROM Tags")
-    suspend fun getAllTags(): List<TagEntity>
+    suspend fun getAllTags(): List<Tags>
 
     @Query("SELECT * FROM Tags WHERE value LIKE :searchQuery")
-    suspend fun searchTags(searchQuery: String): List<TagEntity>
+    suspend fun searchTags(searchQuery: String): List<Tags>
 }
 
 @Dao
 interface NewsTagDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertNewsTagCrossRefs(crossRefs: List<NewsTagCrossRef>)
+    suspend fun insertNewsTagCrossRefs(crossRefs: List<NewsTags>)
 
     @Query("DELETE FROM NewsTags WHERE newsId = :newsId")
     suspend fun deleteNewsTagsByNewsId(newsId: Long)
