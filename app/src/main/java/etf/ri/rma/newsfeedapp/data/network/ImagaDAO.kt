@@ -33,12 +33,10 @@ class ImagaDAO {
         // Make API call to get tags
         val response = apiService.getTags(
             imageUrl = imageUrl,
-            apiKey = apiKey,
-            apiSecret = apiSecret
         )
 
         // Extract tag names from the response
-        val tagsList: List<etf.ri.rma.newsfeedapp.data.ImageTag> = response.result.tags
+        val tagsList: List<ImageTag> = response.result.tags
         val sortedList = tagsList.sortedByDescending { tagItem -> tagItem.confidence }
         val mappedList = sortedList.map { tagItem -> tagItem.tag.en }
         mappedList.take(10)

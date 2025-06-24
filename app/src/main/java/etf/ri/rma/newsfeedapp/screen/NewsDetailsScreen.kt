@@ -31,10 +31,6 @@ import androidx.navigation.NavController
 import etf.ri.rma.newsfeedapp.model.NewsItem
 import androidx.compose.ui.unit.sp
 import etf.ri.rma.newsfeedapp.data.NewsData
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
-import kotlin.math.abs
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.layout.ContentScale
@@ -174,6 +170,15 @@ fun NewsDetailsScreen(
                         text = "Oznake slike: " + tagsState.joinToString(", "),
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
+                    )
+                } else {
+                    Text(
+                        text = "Nema oznaka za ovu sliku.",
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.secondary,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 8.dp)

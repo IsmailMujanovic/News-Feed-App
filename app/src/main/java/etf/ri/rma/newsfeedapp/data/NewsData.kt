@@ -1,91 +1,130 @@
 package etf.ri.rma.newsfeedapp.data
 
+import android.content.Context
+import etf.ri.rma.newsfeedapp.data.network.ImagaDAO
 import etf.ri.rma.newsfeedapp.data.network.NewsDAO
+import etf.ri.rma.newsfeedapp.data.repository.NewsRepository
 import etf.ri.rma.newsfeedapp.model.NewsItem
-import kotlinx.coroutines.runBlocking
+import etf.ri.rma.newsfeedapp.model.TagValue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import java.util.UUID
 
 object NewsData {
     val newsDAO = NewsDAO()
+    private val imagaDAO = ImagaDAO()
     private val initialNewsList = createInitialNewsList()
     private val allNewsCache = mutableListOf<NewsItem>().apply {
         addAll(initialNewsList)
     }
     private val imageTagsCache = mutableMapOf<String, List<String>>()
     private val similarStoriesCache = mutableMapOf<String, List<NewsItem>>()
+    private lateinit var repository: NewsRepository
     private var isInitialized = false
+    private lateinit var appContext: Context
+
+    fun initialize(context: Context) {
+        if (!isInitialized) {
+            appContext = context.applicationContext
+            val database = NewsDatabase.getDatabase(context)
+            repository = NewsRepository(
+                database, newsDAO, imagaDAO, context
+            )
+            isInitialized = true
+
+            // Seed the database with initial news
+            CoroutineScope(Dispatchers.IO).launch {
+                val databaseNews = repository.getAllNews().first()
+                if (databaseNews.isEmpty()) {
+                    repository.saveAllNews(initialNewsList)
+                }
+            }
+        }
+    }
+
+    suspend fun getAndSaveImageTags(newsItem: NewsItem): NewsItem {
+        val tags = getImageTagsCached(newsItem.imageUrl)
+
+        // Convert the String tags to TagValue objects
+        val tagValues = tags.map { TagValue(value = it) }
+        val updatedNews = newsItem.copy(imageTags = ArrayList(tagValues))
+
+        repository.saveNews(updatedNews)
+
+        // After finding tags from image, call addTags
+        val newsEntity = repository.getNewsEntityByUuid(updatedNews.uuid)
+        val newsId = newsEntity?.id?.toInt() ?: 0
+
+        if (newsId > 0 && tags.isNotEmpty()) {
+            repository.addTags(tags, newsId)
+        }
+
+        return updatedNews
+    }
 
     // Create initial list of 10 news items from different categories
     private fun createInitialNewsList(): List<NewsItem> {
         return listOf(
             NewsItem(
-                uuid = "bec5c4b3-7a0d-431d-acd5-5bc30fd3fa3e",
-                title = "Elon Musk criticism of Trump tax bill frustrates some Republicans",
-                snippet = "Elon Musk criticized House Republicans' bill for increasing the budget deficit, while GOP lawmakers argue it benefits middle-class families with tax relief.",
-                imageUrl = "https://static.foxnews.com/foxnews.com/content/uploads/2025/02/elon-musk-3.png",
-                category = "Politika",
+                uuid = UUID.randomUUID().toString(),
+                title = "Otkriven novi planet sličan Zemlji",
+                snippet = "Znanstvenici su otkrili novi planet u naseljivoj zoni svoje zvijezde koji pokazuje znakove tekuće vode i atmosfere slične Zemljinoj.",
+                imageUrl = "https://example.com/planet-image.jpg",
+                category = "Nauka",
                 isFeatured = true,
-                source = "foxnews.com",
-                publishedDate = "29-05-2025"
+                source = "science.com",
+                publishedDate = "30-05-2025"
             ),
             NewsItem(
-                uuid = "67bed2c1-716c-430e-8e9e-56e4d8804058",
-                title = "Italian Princess Crashes Headfirst Into a Wall While on Motorcycle",
-                snippet = "Princess Maria Carolina is recovering after a harrowing accident. The Italian royal shared on social media that she had been involved in a scary motorcycle accident.",
-                imageUrl = "https://akns-images.eonline.com/eol_images/Entire_Site/20250529/538a9b13-556c-49dc-abcb-fbec3fda2687_1748527585.jpg",
-                category = "Magazin",
-                isFeatured = false,
-                source = "eonline.com",
-                publishedDate = "29-05-2025"
-            ),
-            NewsItem(
-                uuid = "236bea50-1dea-4ba7-a481-790af87c3584",
-                title = "Blink's budget buzzer gets some worthwhile upgrades",
-                snippet = "Amazon's budget security camera company, Blink, has launched the second generation of its popular video doorbell with head-to-toe view and person detection.",
-                imageUrl = "https://platform.theverge.com/wp-content/uploads/sites/2/2025/05/Blink-Video-Doorbell-1.jpg",
+                uuid = UUID.randomUUID().toString(),
+                title = "Revolucionarni novi električni automobil predstavljen",
+                snippet = "Vodeći proizvođač električnih vozila predstavio je revolucionarni novi model s dometom od preko 1000 kilometara s jednim punjenjem.",
+                imageUrl = "https://example.com/car-image.jpg",
                 category = "Tehnologija",
-                isFeatured = true,
-                source = "theverge.com",
+                isFeatured = false,
+                source = "tech.com",
                 publishedDate = "29-05-2025"
             ),
             NewsItem(
                 uuid = UUID.randomUUID().toString(),
-                title = "Znanstvenici otkrili novu vrstu u Jadranskom moru",
-                snippet = "Tim istraživača otkrio je novu vrstu morskog beskralježnjaka koji bi mogao imati značajan utjecaj na lokalni ekosustav.",
-                imageUrl = "https://example.com/science-image1.jpg",
-                category = "Nauka",
-                isFeatured = false,
-                source = "znanost.hr",
+                title = "Revolucija u umjetnoj inteligenciji",
+                snippet = "Nova generacija AI sustava pokazuje nevjerojatne sposobnosti razumijevanja i generiranja ljudskog jezika.",
+                imageUrl = "https://example.com/ai-image.jpg",
+                category = "Tehnologija",
+                isFeatured = true,
+                source = "ai.com",
                 publishedDate = "28-05-2025"
             ),
             NewsItem(
                 uuid = UUID.randomUUID().toString(),
-                title = "Hajduk osigurao naslov prvaka Hrvatske",
-                snippet = "Nakon dramatične utakmice, Hajduk je osigurao naslov prvaka Hrvatske prvi put nakon više od 15 godina.",
-                imageUrl = "https://example.com/sport-image1.jpg",
-                category = "Sport",
-                isFeatured = true,
-                source = "sport.hr",
+                title = "Otkriven novi dinosaur u Južnoj Americi",
+                snippet = "Paleontolozi su otkrili fosile prethodno nepoznate vrste dinosaura u Patagoniji, za koju se vjeruje da je bila jedan od najvećih mesoždera svog vremena.",
+                imageUrl = "https://example.com/dino-image.jpg",
+                category = "Nauka",
+                isFeatured = false,
+                source = "science.org",
                 publishedDate = "27-05-2025"
             ),
             NewsItem(
                 uuid = UUID.randomUUID().toString(),
-                title = "Apple najavio revolucionarni AR uređaj",
-                snippet = "Nakon godina spekulacija, Apple je konačno predstavio svoj novi AR uređaj koji obećava promijeniti način na koji koristimo tehnologiju.",
-                imageUrl = "https://example.com/tech-image1.jpg",
-                category = "Tehnologija",
-                isFeatured = false,
-                source = "techradar.com",
+                title = "Novi svjetski rekord u maratonu",
+                snippet = "Kenijski trkač oborio je svjetski rekord u maratonu za nevjerojatnih 30 sekundi na jučerašnjem natjecanju u Berlinu.",
+                imageUrl = "https://example.com/marathon-image.jpg",
+                category = "Sport",
+                isFeatured = true,
+                source = "sports.com",
                 publishedDate = "26-05-2025"
             ),
             NewsItem(
                 uuid = UUID.randomUUID().toString(),
-                title = "Nova studija pokazuje napredak u liječenju Alzheimerove bolesti",
-                snippet = "Znanstvenici su postigli značajan napredak u razvoju novog lijeka koji pokazuje obećavajuće rezultate u usporavanju progresije Alzheimerove bolesti.",
-                imageUrl = "https://example.com/science-image2.jpg",
+                title = "Znanstvenici razvili novu metodu recikliranja plastike",
+                snippet = "Nova metoda omogućuje recikliranje prethodno nereciklabilnih vrsta plastike, potencijalno revolucionirajući industriju upravljanja otpadom.",
+                imageUrl = "https://example.com/recycling-image.jpg",
                 category = "Nauka",
-                isFeatured = true,
-                source = "science.org",
+                isFeatured = false,
+                source = "science.net",
                 publishedDate = "25-05-2025"
             ),
             NewsItem(
@@ -122,54 +161,68 @@ object NewsData {
     }
 
     // Get all news items (initial + fetched)
-    fun getAllNews(): List<NewsItem> {
-        return allNewsCache.distinctBy { it.uuid }
+    suspend fun getAllNews(): List<NewsItem> {
+        return try {
+            val news = repository.fetchAllNews()
+            // After fetching news from web service, save them
+            repository.saveAllNews(news)
+            news
+        } catch (e: Exception) {
+            // Return empty list if there's an error
+            emptyList()
+        }
     }
 
     // Add news to cache
-    fun addNewsToCache(news: List<NewsItem>) {
+    private fun addNewsToCache(news: List<NewsItem>) {
         allNewsCache.addAll(news)
     }
 
     // Get top news by category with caching logic
     suspend fun getTopNewsByCategory(category: String): List<NewsItem> {
-        val apiCategory = mapCategoryToApiCategory(category)
-
-        // Get existing news from this category
-        val existingNews = allNewsCache.filter {
-            mapApiCategoryToAppCategory(it.category.lowercase()) == category
-        }
-
-        // Get 3 featured news from category (either from API or cached)
-        val featuredNews = try {
-            val newItems = newsDAO.getTopStoriesByCategory(apiCategory)
-            addNewsToCache(newItems) // Add to our global cache
-            newItems
+        return try {
+            val news = repository.fetchNewsByCategory(category)
+            // After fetching news from web service, save them
+            repository.saveAllNews(news)
+            news
         } catch (e: Exception) {
+            // Return empty list if there's an error
             emptyList()
         }
-
-        // Ensure featured news are at the top, no duplicates, and existing items that
-        // match featured are marked as featured
-        val result = combineNewsWithFeatured(existingNews, featuredNews)
-
-        return result
     }
 
     // Get image tags with caching
     suspend fun getImageTagsCached(imageUrl: String?): List<String> {
-        if (imageUrl == null) return emptyList()
+        if (imageUrl.isNullOrEmpty()) return emptyList()
 
-        // Return cached tags if available
-        imageTagsCache[imageUrl]?.let { return it }
+        // Check if we already have the tags in the cache
+        if (imageTagsCache.containsKey(imageUrl)) {
+            return imageTagsCache[imageUrl] ?: emptyList()
+        }
 
-        // Otherwise try to fetch tags
+        // Check if we have this news item in the database with tags
+        val existingNews = repository.getNewsByImageUrl(imageUrl)
+        if (existingNews != null && existingNews.imageTags.isNotEmpty()) {
+            // Convert ArrayList<TagValue> to List<String>
+            val tagStrings = existingNews.imageTags.map { it.value }
+            imageTagsCache[imageUrl] = tagStrings
+            return tagStrings
+        }
+
+        // If not in cache or database, fetch from network
         return try {
-            // Imagine we have an ImagaDAO to fetch tags
-            // val tags = imagaDAO.getTags(imageUrl)
-            // For now, return dummy tags
-            val tags = listOf("news", "current events", "media")
+            val tags = imagaDAO.getTags(imageUrl)
             imageTagsCache[imageUrl] = tags
+
+            // Find the news with this image URL and add the tags
+            val newsWithImage = repository.getNewsByImageUrl(imageUrl)
+            if (newsWithImage != null) {
+                val newsId = (newsWithImage as? NewsItem)?.uuid?.toInt() ?: 0
+                if (newsId > 0) {
+                    repository.addTags(tags, newsId)
+                }
+            }
+
             tags
         } catch (e: Exception) {
             emptyList()
@@ -178,15 +231,20 @@ object NewsData {
 
     // Get similar stories with caching
     suspend fun getSimilarStoriesCached(uuid: String): List<NewsItem> {
-        // Return cached similar stories if available
+        // Check cache first
         similarStoriesCache[uuid]?.let { return it }
 
-        // Otherwise try to fetch similar stories
         return try {
-            val similar = newsDAO.getSimilarStories(uuid)
-            similarStoriesCache[uuid] = similar
-            addNewsToCache(similar) // Add to our global cache
-            similar
+            val news = repository.getNewsByUuid(uuid)
+            if (news != null) {
+                // Convert ArrayList<TagValue> to List<String>
+                val tagStrings = news.imageTags.map { it.value }
+                val similarNews = repository.getSimilarNews(uuid, tagStrings)
+                similarStoriesCache[uuid] = similarNews
+                similarNews
+            } else {
+                emptyList()
+            }
         } catch (e: Exception) {
             emptyList()
         }
@@ -199,7 +257,6 @@ object NewsData {
             "tehnologija" -> "tech"
             "politika" -> "politics"
             "sport" -> "sports"
-            "magazin" -> "entertainment"
             else -> category.lowercase()
         }
     }
@@ -210,7 +267,6 @@ object NewsData {
             "science" -> "Nauka"
             "politics" -> "Politika"
             "sports" -> "Sport"
-            "entertainment" -> "Magazin"
             else -> apiCategory.replaceFirstChar { it.uppercase() }
         }
     }

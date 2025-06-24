@@ -8,7 +8,5 @@ interface ImagaApiService {
     @GET("v2/tags")
     suspend fun getTags(
         @Query("image_url") imageUrl: String,
-        @Query("api_key") apiKey: String,
-        @Query("api_secret") apiSecret: String
     ): TagResponse
 }

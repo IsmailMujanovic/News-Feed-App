@@ -1,5 +1,7 @@
 package etf.ri.rma.newsfeedapp.model
 
+import androidx.room.Ignore
+
 data class NewsItem(
     val uuid: String,
     val title: String,
@@ -9,5 +11,5 @@ data class NewsItem(
     val isFeatured: Boolean,
     val source: String,
     val publishedDate: String,
-    val imageTags: ArrayList<String> = ArrayList()
+    @Ignore val imageTags: ArrayList<TagValue> = ArrayList()
 )

@@ -10,6 +10,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import etf.ri.rma.newsfeedapp.data.NewsData
 import etf.ri.rma.newsfeedapp.navigation.NewsFeedNavigation
 import etf.ri.rma.newsfeedapp.screen.NewsFeedScreen
 import etf.ri.rma.newsfeedapp.ui.theme.NewsFeedAppTheme
@@ -18,6 +19,7 @@ import java.util.Locale
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        NewsData.initialize(this)
 
         val config = resources.configuration
         val locale = Locale("bs", "BA")
